@@ -47,6 +47,7 @@ def _result_json(r) -> dict[str, Any]:
     return {
         "dataset": r.dataset,
         "metrics": r.metrics,
+        "intervals": r.intervals,
         "n_scored": r.n_scored,
         "budget": r.budget,
         "remaining": r.remaining,

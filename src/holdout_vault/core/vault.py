@@ -26,6 +26,7 @@ from holdout_vault.core.metrics import (
     MetricError,
     compute_metrics,
     load_custom_scorer,
+    metric_intervals,
     scorer_code_hash,
 )
 from holdout_vault.core.store import DEFAULT_BUDGET, DatasetRecord, Store
@@ -65,6 +66,7 @@ class ScoreResult:
     mode: Mode
     stamp: dict[str, Any]
     findings: list[Finding] = field(default_factory=list)
+    intervals: dict[str, list[float]] = field(default_factory=dict)
 
 
 def _label_str(s: pd.Series) -> pd.Series:
@@ -240,8 +242,10 @@ class Vault:
             if rec.scorer_kind == "custom":
                 fn = load_custom_scorer(self.store.custom_scorer_path(dataset))
                 metrics = {str(k): float(v) for k, v in fn(y_true, body).items()}
+                intervals: dict[str, list[float]] = {}
             else:
                 metrics = compute_metrics(rec.metrics, y_true, body)
+                intervals = metric_intervals(rec.metrics, y_true, body)
         except MetricError as exc:
             raise ValidationError(str(exc)) from exc
         except (TypeError, ValueError) as exc:
@@ -266,6 +270,7 @@ class Vault:
             {
                 "dataset": dataset,
                 "metrics": metrics,
+                "intervals": intervals,
                 "n_scored": len(real),
                 "predictions_sha256": frame_sha256(predictions),
                 "stamp": full_stamp,
@@ -286,6 +291,7 @@ class Vault:
             mode=self.mode,
             stamp=full_stamp,
             findings=[f for f in findings if f.severity != "block"] + extra,
+            intervals=intervals,
         )
 
     # checks the front door runs ---------------------------------------------------------------

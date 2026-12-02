@@ -221,7 +221,11 @@ def build_server(
                 message=("A blocking integrity finding stopped this score. It has been logged; no reveal was spent."),
                 findings=_findings(exc.findings),
             )
-        shown = ", ".join(f"{k}={v:.4f}" for k, v in r.metrics.items())
+        shown = ", ".join(
+            f"{k}={v:.4f}"
+            + (f" (95% interval {r.intervals[k][0]:.4f} to {r.intervals[k][1]:.4f})" if k in r.intervals else "")
+            for k, v in r.metrics.items()
+        )
         warned = [f.code for f in r.findings if f.severity == "warn"]
         tail = f" Warnings: {', '.join(sorted(set(warned)))}." if warned else ""
         return ScoreVerdict(
@@ -232,6 +236,7 @@ def build_server(
                 f"{shown} on {r.n_scored} sealed rows. Ledger entry #{r.entry_seq}. {r.remaining} reveals left." + tail
             ),
             metrics=r.metrics,
+            intervals=r.intervals or None,
             n_scored=r.n_scored,
             budget=r.budget,
             remaining=r.remaining,

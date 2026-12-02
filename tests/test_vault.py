@@ -47,6 +47,10 @@ def test_score_spends_and_logs(registered, tmp_path):
     entry = vault.store.ledger.head()
     assert entry.kind == "score" and entry.seq == result.entry_seq and entry.hash == result.entry_hash
     assert entry.payload["metrics"] == result.metrics
+    assert entry.payload["intervals"] == result.intervals
+    assert set(result.intervals) == {"accuracy"}  # roc_auc: no interval that reveals nothing more
+    for name, (low, high) in result.intervals.items():
+        assert low <= result.metrics[name] <= high
     assert entry.payload["stamp"]["seed"] == 3
     assert entry.payload["stamp"]["scorer_sha256"] == registered.scorer_sha256
     assert vault.verify_ledger().ok
@@ -151,7 +155,9 @@ def test_tampered_custom_scorer_detected(home, split_files, tmp_path):
     sealed = vault.store.custom_scorer_path("c2")
     test_ids = pd.read_csv(tmp_path / "ws" / "c2" / "test_features.csv")["customer_id"]
     preds = pd.DataFrame({"customer_id": test_ids, "prediction": 0})
-    assert vault.score("c2", preds).metrics == {"n": 200.0}
+    result = vault.score("c2", preds)
+    assert result.metrics == {"n": 200.0}
+    assert result.intervals == {}  # custom scorers get no interval
     sealed.write_text("def score(y_true, predictions):\n    return {'n': 1.0}\n")
     with pytest.raises(TamperDetected) as exc:
         vault.score("c2", preds)

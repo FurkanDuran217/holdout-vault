@@ -6,6 +6,7 @@ from holdout_vault.core.metrics import (
     MetricError,
     compute_metrics,
     load_custom_scorer,
+    metric_intervals,
     scorer_code_hash,
 )
 
@@ -91,3 +92,32 @@ def test_custom_scorer_must_define_score(tmp_path):
     p.write_text("x = 1\n")
     with pytest.raises(MetricError, match="score"):
         load_custom_scorer(p)
+
+
+def test_accuracy_interval_is_wilson():
+    # 8 of 10 right: Wilson 95% interval 0.4902 to 0.9433
+    y = pd.Series(["1"] * 10)
+    preds = pd.DataFrame({"prediction": ["1"] * 8 + ["0"] * 2})
+    low, high = metric_intervals(["accuracy"], y, preds)["accuracy"]
+    assert low == pytest.approx(0.4902, abs=1e-4)
+    assert high == pytest.approx(0.9433, abs=1e-4)
+
+
+def test_perfect_accuracy_still_gets_a_nondegenerate_interval():
+    y = pd.Series(["a", "b"] * 25)
+    low, high = metric_intervals(["accuracy"], y, pd.DataFrame({"prediction": y}))["accuracy"]
+    assert high == pytest.approx(1.0) and low < 0.95
+
+
+def test_interval_depends_only_on_score_and_row_count():
+    # same accuracy on the same predictions with different sealed labels: identical interval
+    preds = pd.DataFrame({"prediction": ["0", "1", "1", "0", "1", "0"], "proba": [0.2, 0.9, 0.6, 0.4, 0.7, 0.1]})
+    a = metric_intervals(["accuracy"], pd.Series(["0", "1", "0", "0", "1", "1"]), preds)
+    b = metric_intervals(["accuracy"], pd.Series(["1", "1", "1", "0", "0", "0"]), preds)
+    assert a == b
+
+
+def test_metrics_other_than_accuracy_get_no_interval():
+    y = pd.Series(["0", "1", "1", "0"])
+    preds = pd.DataFrame({"prediction": ["0", "1", "0", "0"], "proba": [0.1, 0.9, 0.4, 0.2]})
+    assert set(metric_intervals(["accuracy", "f1", "roc_auc", "log_loss"], y, preds)) == {"accuracy"}

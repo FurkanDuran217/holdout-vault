@@ -13,6 +13,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from scipy import stats
 from sklearn import metrics as skm
 
 from holdout_vault.core.hashing import file_sha256
@@ -103,6 +104,27 @@ def compute_metrics(names: list[str], y_true: pd.Series, preds: pd.DataFrame) ->
     y_true = y_true.reset_index(drop=True)
     preds = preds.reset_index(drop=True)
     return {n: _one(n, y_true, preds) for n in names}
+
+
+INTERVAL_LEVEL = 0.95
+
+
+def metric_intervals(names: list[str], y_true: pd.Series, preds: pd.DataFrame) -> dict[str, list[float]]:
+    """A 95% interval for each metric whose interval follows from the score and the row count alone.
+
+    Only accuracy qualifies: its Wilson score interval is a function of (accuracy, n), so the agent
+    could compute it from what it is already shown and learns nothing more about the sealed labels.
+    Resampling intervals for the other metrics (bootstrap) depend on per-row losses and do reveal
+    more: two label sets with the same log loss can give bootstrap intervals of different widths.
+    Those metrics therefore get no interval.
+    """
+    out: dict[str, list[float]] = {}
+    n = len(y_true)
+    if "accuracy" in names and n > 0:
+        hits = int((y_true.astype(str).to_numpy() == preds["prediction"].astype(str).to_numpy()).sum())
+        ci = stats.binomtest(hits, n).proportion_ci(INTERVAL_LEVEL, method="wilson")
+        out["accuracy"] = [float(ci.low), float(ci.high)]
+    return out
 
 
 def scorer_code_hash() -> str:

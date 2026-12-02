@@ -47,6 +47,9 @@ async def test_score_happy_path(setup):
     out = await call(server, {"dataset": "churn", "predictions_path": "preds.csv", "seed": 1}, answers)
     assert out["status"] == "scored"
     assert 0.5 < out["metrics"]["accuracy"] <= 1
+    low, high = out["intervals"]["accuracy"]
+    assert low <= out["metrics"]["accuracy"] <= high
+    assert "95% interval" in out["message"]
     assert out["remaining"] == 19
     assert len(out["stamp"]["git_commit"]) == 40
     assert out["stamp"]["git_dirty"] is True  # preds.csv is untracked

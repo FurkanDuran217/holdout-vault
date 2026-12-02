@@ -1,0 +1,113 @@
+{
+  "trials": 2000,
+  "rows": [
+    {
+      "n": 50,
+      "true_accuracy": 0.7,
+      "trials": 2000,
+      "covered": 1922,
+      "coverage": 0.961,
+      "coverage_ci95": [
+        0.9515937245556543,
+        0.9686386930166728
+      ],
+      "median_width": 0.2464679696357246
+    },
+    {
+      "n": 50,
+      "true_accuracy": 0.9,
+      "trials": 2000,
+      "covered": 1946,
+      "coverage": 0.973,
+      "coverage_ci95": [
+        0.9649387029310226,
+        0.9792477038188923
+      ],
+      "median_width": 0.17012654944290606
+    },
+    {
+      "n": 50,
+      "true_accuracy": 0.99,
+      "trials": 2000,
+      "covered": 1819,
+      "coverage": 0.9095,
+      "coverage_ci95": [
+        0.896128686369127,
+        0.9213011943160528
+      ],
+      "median_width": 0.07134759913335875
+    },
+    {
+      "n": 200,
+      "true_accuracy": 0.7,
+      "trials": 2000,
+      "covered": 1899,
+      "coverage": 0.9495,
+      "coverage_ci95": [
+        0.9390118381839994,
+        0.9582646730931397
+      ],
+      "median_width": 0.12604323690347874
+    },
+    {
+      "n": 200,
+      "true_accuracy": 0.9,
+      "trials": 2000,
+      "covered": 1930,
+      "coverage": 0.965,
+      "coverage_ci95": [
+        0.9560125322052203,
+        0.9722045484263026
+      ],
+      "median_width": 0.08373536376362156
+    },
+    {
+      "n": 200,
+      "true_accuracy": 0.99,
+      "trials": 2000,
+      "covered": 1907,
+      "coverage": 0.9535,
+      "coverage_ci95": [
+        0.9433701034030341,
+        0.9618910709333007
+      ],
+      "median_width": 0.03297510358263245
+    },
+    {
+      "n": 1000,
+      "true_accuracy": 0.7,
+      "trials": 2000,
+      "covered": 1911,
+      "coverage": 0.9555,
+      "coverage_ci95": [
+        0.9455560351259518,
+        0.963697470739981
+      ],
+      "median_width": 0.056717018440212374
+    },
+    {
+      "n": 1000,
+      "true_accuracy": 0.9,
+      "trials": 2000,
+      "covered": 1896,
+      "coverage": 0.948,
+      "coverage_ci95": [
+        0.9373818339707445,
+        0.9569004286591958
+      ],
+      "median_width": 0.03724251960225278
+    },
+    {
+      "n": 1000,
+      "true_accuracy": 0.99,
+      "trials": 2000,
+      "covered": 1934,
+      "coverage": 0.967,
+      "coverage_ci95": [
+        0.9582320514487254,
+        0.9739773607123955
+      ],
+      "median_width": 0.012868714424785432
+    }
+  ]
+}

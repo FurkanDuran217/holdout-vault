@@ -23,6 +23,14 @@ class ScoreVerdict(BaseModel):
     dataset: str
     message: str = Field(description="Plain-English summary of what happened")
     metrics: dict[str, float] | None = None
+    intervals: dict[str, list[float]] | None = Field(
+        None,
+        description=(
+            "95% Wilson interval for accuracy, [low, high]: the range the accuracy could take with a different "
+            "draw of test rows. Two scores whose difference is small next to this width may not differ at all. "
+            "Other metrics get none, because their intervals would reveal more about the sealed labels."
+        ),
+    )
     n_scored: int | None = None
     budget: int | None = None
     remaining: int | None = Field(None, description="Reveals left after this call")
